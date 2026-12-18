@@ -9,6 +9,7 @@ export const INK = {
   o: '#ff5a1f', // proba
   b: '#2563eb', // stats
   y: '#ffd23f', // ml
+  q: '#d99a00', // ml ink on canvas (darker, readable as data)
   g: '#12a37a', // right
   r: '#e0323c', // wrong
   w: '#fffdf6', // paper

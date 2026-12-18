@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { EXERCISES } from './data/exercises'
-import { load, save, streak, level, type Progress } from './lib/progress'
-import { Icon, PixText } from './components/Pix'
+import { load, save, streak, level, levelProgress, type Progress } from './lib/progress'
+import { Icon, PixText, Cells } from './components/Pix'
 import { Today } from './pages/Today'
 import { Library } from './pages/Library'
 import { ExercisePage } from './pages/Exercise'
@@ -28,6 +28,14 @@ export function App() {
   const ex = hash.startsWith('#/e/') ? EXERCISES.find(e => e.id === hash.slice(4)) : undefined
   const page = ex ? 'ex' : hash.startsWith('#/biblio') ? 'lib' : 'today'
   const s = streak(p)
+  // Pulse the streak / XP counters when they go up (the reward lands where the number lives).
+  const prev = useRef({ s, xp: p.xp })
+  const [bump, setBump] = useState({ s: 0, xp: 0 })
+  useEffect(() => {
+    const up = { s: s > prev.current.s ? Date.now() : 0, xp: p.xp > prev.current.xp ? Date.now() : 0 }
+    prev.current = { s, xp: p.xp }
+    if (up.s || up.xp) setBump(b => ({ s: up.s || b.s, xp: up.xp || b.xp }))
+  }, [s, p.xp])
 
   return (
     <>
@@ -42,15 +50,16 @@ export function App() {
             <a href="#/biblio" aria-current={page === 'lib' ? 'page' : undefined}>Bibliothèque</a>
           </nav>
           <div className="stats">
-            <span className="stat" title="Jours d'affilée">
+            <span className="stat" title="Jours d'affilée" key={`s${bump.s}`} data-bump={bump.s ? '' : undefined}>
               <Icon name="flame" size={18} />
               <PixText text={String(s)} cell={4} />
               <span className="stat-l">{s > 1 ? 'jours' : 'jour'}</span>
             </span>
-            <span className="stat" title="Points d'expérience">
+            <span className="stat" title="Points d'expérience" key={`x${bump.xp}`} data-bump={bump.xp ? '' : undefined}>
               <Icon name="star" size={18} />
               <PixText text={String(p.xp)} cell={4} />
               <span className="stat-l">XP · niv. {level(p.xp)}</span>
+              <Cells filled={Math.floor(levelProgress(p.xp) * 5)} total={5} label={`Niveau ${level(p.xp)}, ${Math.round(levelProgress(p.xp) * 100)} % vers le suivant`} />
             </span>
           </div>
         </div>

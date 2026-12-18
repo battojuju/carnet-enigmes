@@ -29,6 +29,8 @@ export function ExercisePage({ ex, p, update }: { ex: Exercise; p: Progress; upd
   const [value, setValue] = useState('')
   const [choice, setChoice] = useState<number | null>(null)
   const [error, setError] = useState('')
+  const [draft, setDraft] = useState('') // written explanation (explain questions and open questions)
+  const [explained, setExplained] = useState(!ex.explain)
   const verdictRef = useRef<HTMLDivElement>(null)
   const justAnswered = useRef(false)
   const cat = CATS[ex.cat]
@@ -54,7 +56,7 @@ export function ExercisePage({ ex, p, update }: { ex: Exercise; p: Progress; upd
     }
   }
 
-  const practice = () => { setReopened(false); setScored(false); setResult(null); setRevealed(false); setChoice(null); setValue(''); setHints(0) }
+  const practice = () => { setReopened(false); setScored(false); setExplained(!ex.explain); setDraft(''); setResult(null); setRevealed(false); setChoice(null); setValue(''); setHints(0) }
 
   const showSolution = result !== null || revealed
 
@@ -69,7 +71,7 @@ export function ExercisePage({ ex, p, update }: { ex: Exercise; p: Progress; upd
 
   // Keyboard: A–D or 1–4 picks an option while the form is shown.
   useEffect(() => {
-    if (showSolution || a.kind !== 'choice') return
+    if (showSolution || a.kind !== 'choice' || !explained) return
     const on = (e: KeyboardEvent) => {
       if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return
       const k = e.key.toLowerCase()
@@ -78,7 +80,7 @@ export function ExercisePage({ ex, p, update }: { ex: Exercise; p: Progress; upd
     }
     addEventListener('keydown', on)
     return () => removeEventListener('keydown', on)
-  }, [showSolution, a.kind, opts])
+  }, [showSolution, a.kind, opts, explained])
 
   const allIds = EXERCISES.map(e => e.id)
   const todays = dailySet(p, allIds).ids
@@ -125,7 +127,21 @@ export function ExercisePage({ ex, p, update }: { ex: Exercise; p: Progress; upd
         )}
       </section>
 
-      {!showSolution && (
+      {!showSolution && !explained && (
+        <form className="answer" onSubmit={e => { e.preventDefault(); setExplained(true) }}>
+          <label className="field wide">
+            <span>Explique, comme en entretien</span>
+            <small className="m">2–3 phrases, à l'écrit ou à voix haute. Les choix s'affichent ensuite.</small>
+            <textarea rows={4} value={draft} onChange={e => setDraft(e.target.value)} placeholder="Parce que…" />
+          </label>
+          <div className="row">
+            <button className="btn">Voir les choix <Icon name="next" /></button>
+            {!draft && <button type="button" className="link" onClick={() => setExplained(true)}>Passer</button>}
+          </div>
+        </form>
+      )}
+
+      {!showSolution && explained && (
         <form className="answer" onSubmit={submit}>
           {a.kind === 'number' && (
             <label className="field">
@@ -145,6 +161,12 @@ export function ExercisePage({ ex, p, update }: { ex: Exercise; p: Progress; upd
               ))}
             </fieldset>
           )}
+          {a.kind === 'self' && (
+            <label className="field wide">
+              <span>Ta réponse</span>
+              <textarea rows={4} value={draft} onChange={e => setDraft(e.target.value)} placeholder="Écris ta réponse, puis compare." />
+            </label>
+          )}
           {a.kind === 'self'
             ? <button type="button" className="btn" onClick={() => { justAnswered.current = true; setRevealed(true) }}>J'ai ma réponse, montre la solution <Icon name="next" /></button>
             : <button className="btn">Valider <Icon name="check" /></button>}
@@ -158,6 +180,7 @@ export function ExercisePage({ ex, p, update }: { ex: Exercise; p: Progress; upd
             ? <div ref={verdictRef} tabIndex={-1} role="status" className={`verdict ${result ? 'ok' : 'ko'}`}>
                 <Icon name={result ? 'check' : 'cross'} size={20} />
                 <strong>{verdictText()}</strong>
+                {result && scored && !reopened && <XpGain n={xpFor(true, ex.level, hints > 0)} />}
                 {reopened && <button className="btn ghost small" onClick={practice}>Refaire pour m'entraîner</button>}
               </div>
             : <div ref={verdictRef} tabIndex={-1} className="verdict wait">
@@ -177,6 +200,9 @@ export function ExercisePage({ ex, p, update }: { ex: Exercise; p: Progress; upd
                 </li>
               ))}
             </ul>
+          )}
+          {draft && (
+            <blockquote className="mine"><span className="m">Ton explication</span>{draft}</blockquote>
           )}
           {a.kind === 'number' && value && (
             <p className="compare">Ta réponse : <b>{value}</b> · Attendu : <b>{ex.solution}</b></p>
@@ -216,5 +242,14 @@ export function ExercisePage({ ex, p, update }: { ex: Exercise; p: Progress; upd
         </section>
       )}
     </article>
+  )
+}
+
+/** Gained XP drawn as cells that fill one after another (5 XP per cell). */
+function XpGain({ n }: { n: number }) {
+  return (
+    <span className="xpgain" aria-hidden="true">
+      {Array.from({ length: Math.round(n / 5) }, (_, i) => <i key={i} style={{ animationDelay: `${120 + i * 90}ms` }} />)}
+    </span>
   )
 }

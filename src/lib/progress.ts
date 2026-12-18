@@ -64,6 +64,11 @@ export function dailySet(p: Progress, allIds: string[], day = today()): { p: Pro
 }
 
 export const level = (xp: number) => Math.floor(Math.sqrt(xp / 50)) + 1
+/** Share of the way to the next level, 0..1 (level L starts at 50·(L−1)² XP). */
+export const levelProgress = (xp: number) => {
+  const L = level(xp), a = 50 * (L - 1) ** 2, b = 50 * L ** 2
+  return (xp - a) / (b - a)
+}
 export const doneOn = (p: Progress, id: string, day = today()) => p.cards[id]?.last === day
 
 // One more exercise after the daily set: next unseen, else most overdue.

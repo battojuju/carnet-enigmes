@@ -1,6 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { empty, grade, streak, dailySet, addDays } from './progress.ts'
+import { empty, grade, streak, dailySet, addDays, level, levelProgress } from './progress.ts'
+
+test('level progress spans 0..1 between levels', () => {
+  assert.equal(level(0), 1); assert.equal(levelProgress(0), 0)
+  assert.equal(level(50), 2); assert.equal(levelProgress(50), 0)
+  assert.equal(levelProgress(125), 0.5)
+})
 
 test('addDays crosses months', () => {
   assert.equal(addDays('2026-01-31', 1), '2026-02-01')

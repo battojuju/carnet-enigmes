@@ -20,6 +20,7 @@ export type Exercise = {
   solution: string // the final answer in one line
   method: { name: string; tip: string }
   steps: Step[]
+  explain?: boolean // interview asks you to explain it: write first, then pick
 }
 
 export const CATS: Record<Cat, { label: string; ink: 'o' | 'b' | 'y' }> = {

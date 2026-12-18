@@ -154,6 +154,7 @@ export const PROBA: Exercise[] = [
           g.rect(21, 18, 20, 1, 'o'); g.text('2/3', 26, 20, 'o')
         }),
       },
+      { say: 'Si ta porte cache une chèvre (2 fois sur 3), la voiture est derrière l\'autre porte : changer gagne.', scene: doors(['goat', 'car', 'goat'], { pick: 0, arrowTo: 1 }) },
       { say: 'Ton 1er choix est bon 1 fois sur 3, faux 2 fois sur 3. Quand il est faux, changer gagne.', scene: tree([{ label: '1/3', leaf: 'BON', c: 'm' }, { label: '2/3', leaf: 'FAUX', c: 'g' }]) },
       { say: 'Avec 100 portes : ta porte vaut 1 %, l\'autre fermée vaut 99 %. Change !', scene: space(10, 10, (i, j) => (i + j === 0 ? 'o' : 'b'), { size: 1, caption: '1 VS 99' }) },
     ],

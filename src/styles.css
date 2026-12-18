@@ -256,3 +256,19 @@ h1:focus { outline: none; }
   .lib th:last-child, .lib td:last-child { width: 84px; }
   .seg { flex-wrap: wrap; }
 }
+
+/* ---------- reward ---------- */
+.xpgain { display: inline-flex; gap: 3px; margin-left: 4px; }
+.xpgain i { width: 12px; height: 12px; border: 2px solid #fff; background: transparent; animation: fill 220ms steps(1) forwards; }
+@keyframes fill { to { background: var(--y); } }
+.stat .cells i { width: 8px; height: 8px; }
+.stat .cells i.on { background: var(--ink); }
+.stat[data-bump] { animation: bump 600ms cubic-bezier(.2, .8, .2, 1); }
+@keyframes bump { 30% { transform: translateY(-3px) scale(1.12); } }
+.field.wide { width: 100%; }
+.field small { font-weight: 450; }
+textarea { font: inherit; width: 100%; color: var(--ink); background: var(--paper); border: var(--line); border-radius: 0; padding: 10px; resize: vertical; caret-color: var(--o); }
+textarea:focus { outline: none; box-shadow: 0 0 0 3px var(--b-soft); border-color: var(--b-ink); }
+.row { display: flex; align-items: center; gap: 16px; }
+.mine { margin: 0; padding: 12px 14px; border: 2px dashed var(--rule); display: grid; gap: 4px; white-space: pre-wrap; }
+.mine .m { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }

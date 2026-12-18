@@ -236,7 +236,7 @@ export const STATS2: Exercise[] = [
     solution: 'b₁ × b₂ = r² = R² = 0,9 × 0,5 = 0,45.',
     method: { name: 'Faire disparaître les σ', tip: 'Multiplie ou divise deux formules pour que les inconnues s’annulent.' },
     steps: [
-      { say: 'Y sur X : la droite orange. Sa pente vaut r · σy/σx.', scene: scatter(RPTS, { line: [0.165, 0.67] }) },
+      { say: 'Y sur X : la droite, en orange. Sa pente vaut r · σy/σx.', scene: scatter(RPTS, { line: [0.165, 0.67] }) },
       { say: 'X sur Y : une autre droite (verte), plus raide. Sa pente vaut r · σx/σy.', scene: twoLines },
       { say: 'On multiplie les deux pentes : les σ s’annulent, il reste r².', scene: big(['B1 X B2', '= R^2'], 'k', 1) },
       { say: 'En régression simple, R² = r². Donc R² = 0,9 × 0,5 = 0,45.', scene: big(['0.45'], 'o') },

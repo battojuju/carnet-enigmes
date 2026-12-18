@@ -17,7 +17,9 @@ function paint(cv: HTMLCanvasElement, scene: Scene, t: number) {
   ctx.fillStyle = '#efe8d6'
   for (let x = 1; x < COLS; x++) ctx.fillRect(X(x), 0, 1, H)
   for (let y = 1; y < ROWS; y++) ctx.fillRect(0, Y(y), W, 1)
-  const g = makeG((x, y, c) => { ctx.fillStyle = INK[c]; ctx.fillRect(X(x) + 1, Y(y) + 1, X(x + 1) - X(x) - 1, Y(y + 1) - Y(y) - 1) })
+  // Tiny cells (phones, thumbnails): drop the 1px gap so shapes and pixel text stay solid.
+  const gap = W / COLS >= 10 ? 1 : 0
+  const g = makeG((x, y, c) => { ctx.fillStyle = INK[c]; ctx.fillRect(X(x) + gap, Y(y) + gap, X(x + 1) - X(x) - gap, Y(y + 1) - Y(y) - gap) })
   scene(g, t)
 }
 
