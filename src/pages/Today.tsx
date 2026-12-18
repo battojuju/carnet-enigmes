@@ -17,25 +17,19 @@ export function Today({ p, update }: { p: Progress; update: (p: Progress) => voi
   const bonus = done === list.length ? extra(p, ids) : undefined
   const bonusEx = EXERCISES.find(e => e.id === bonus)
   const date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
-  const reviews = list.filter(e => p.cards[e.id]).length
+  const reviews = next.daily?.reviews ?? 0
 
   return (
     <section aria-labelledby="today-h">
       <div className="page-head">
         <div>
-          <h1 id="today-h">Aujourd'hui</h1>
+          <h1 id="today-h" tabIndex={-1}>Aujourd'hui</h1>
           <p className="sub">{date} · {reviews ? `${reviews} à revoir, ${list.length - reviews} nouvelle${list.length - reviews > 1 ? 's' : ''}` : `${list.length} nouvelles énigmes`}</p>
         </div>
         <div className="budget">
           <Cells filled={done * MIN_PER} total={list.length * MIN_PER} ink="o" label={`${done} sur ${list.length} faites`} />
           <span>{done}/{list.length} · ≈ {list.length * MIN_PER} min</span>
         </div>
-      </div>
-
-      <div className="grid3">
-        {list.map(ex => (
-          <PuzzleCard key={ex.id} ex={ex} n={num(ex, EXERCISES)} done={doneOn(p, ex.id)} ok={(p.cards[ex.id]?.box ?? 0) > 0} primary={ex === firstOpen} />
-        ))}
       </div>
 
       {done === list.length && (
@@ -49,22 +43,27 @@ export function Today({ p, update }: { p: Progress; update: (p: Progress) => voi
         </div>
       )}
 
+      <div className="grid3">
+        {list.map(ex => (
+          <PuzzleCard key={ex.id} ex={ex} n={num(ex, EXERCISES)} done={doneOn(p, ex.id)} ok={(p.cards[ex.id]?.box ?? 0) > 0} primary={ex === firstOpen} />
+        ))}
+      </div>
+
       <Methods p={p} />
     </section>
   )
 }
 
-// The methods you've met so far: the real thing to learn.
+// The methods you've met so far: the real thing to learn. Unmet ones stay hidden (no spoilers).
 function Methods({ p }: { p: Progress }) {
-  const seen = EXERCISES.filter(e => p.cards[e.id])
   const names = [...new Set(EXERCISES.map(e => e.method.name))]
-  const met = new Set(seen.map(e => e.method.name))
+  const met = [...new Set(EXERCISES.filter(e => p.cards[e.id]).map(e => e.method.name))]
   return (
     <section className="methods" aria-labelledby="m-h">
-      <h2 id="m-h">Ta boîte à méthodes <span className="sub">{met.size}/{names.length}</span></h2>
-      <ul>
-        {names.map(n => <li key={n} className={met.has(n) ? 'on' : ''}>{n}</li>)}
-      </ul>
+      <h2 id="m-h">Ta boîte à méthodes <span className="sub">{met.length}/{names.length}</span></h2>
+      {met.length
+        ? <ul>{met.map(n => <li key={n}>{n}</li>)}<li className="todo">+{names.length - met.length} à découvrir</li></ul>
+        : <p className="sub">Chaque énigme t'apprend une méthode réutilisable. Elles s'ajoutent ici.</p>}
     </section>
   )
 }

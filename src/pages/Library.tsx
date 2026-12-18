@@ -1,36 +1,36 @@
 import { useState } from 'react'
 import { EXERCISES } from '../data/exercises'
 import { CATS, type Cat } from '../lib/types'
-import { INTERVALS, type Progress } from '../lib/progress'
+import { INTERVALS, today, type Progress } from '../lib/progress'
 import { Cells } from '../components/Pix'
 import { num } from '../components/PuzzleCard'
 
 const COMPANIES = [...new Set(EXERCISES.flatMap(e => e.companies))].sort((a, b) => (a === 'Classique' ? 1 : b === 'Classique' ? -1 : a.localeCompare(b)))
 
 export function Library({ p }: { p: Progress }) {
-  const [cat, setCat] = useState<Cat | 'all'>('all')
+  const [cat, setCat] = useState<Cat | 'all' | 'due'>('all')
   const [lvl, setLvl] = useState(0)
   const [co, setCo] = useState('')
   const [q, setQ] = useState('')
 
   const list = EXERCISES.filter(e =>
-    (cat === 'all' || e.cat === cat) && (!lvl || e.level === lvl) && (!co || e.companies.includes(co)) &&
+    (cat === 'all' || e.cat === cat || (cat === 'due' && !!p.cards[e.id] && p.cards[e.id].due <= today())) && (!lvl || e.level === lvl) && (!co || e.companies.includes(co)) &&
     (!q || (e.title + e.method.name).toLowerCase().includes(q.toLowerCase())))
 
   return (
     <section aria-labelledby="lib-h">
       <div className="page-head">
         <div>
-          <h1 id="lib-h">Bibliothèque</h1>
+          <h1 id="lib-h" tabIndex={-1}>Bibliothèque</h1>
           <p className="sub">{EXERCISES.length} énigmes · {Object.keys(p.cards).length} déjà tentées</p>
         </div>
       </div>
 
       <div className="filters" role="group" aria-label="Filtres">
         <div className="seg" role="radiogroup" aria-label="Catégorie">
-          {(['all', 'proba', 'stats', 'ml'] as const).map(c => (
-            <button key={c} role="radio" aria-checked={cat === c} className={`${cat === c ? 'on' : ''} ${c !== 'all' ? `ink-${CATS[c].ink}` : ''}`} onClick={() => setCat(c)}>
-              {c === 'all' ? 'Tout' : CATS[c].label}
+          {(['all', 'proba', 'stats', 'ml', 'due'] as const).map(c => (
+            <button key={c} role="radio" aria-checked={cat === c} className={`${cat === c ? 'on' : ''} ${c === 'proba' || c === 'stats' || c === 'ml' ? `ink-${CATS[c].ink}` : ''}`} onClick={() => setCat(c)}>
+              {c === 'all' ? 'Tout' : c === 'due' ? 'À revoir' : CATS[c].label}
             </button>
           ))}
         </div>
@@ -61,7 +61,7 @@ export function Library({ p }: { p: Progress }) {
                   <tr key={e.id} className={`ink-${CATS[e.cat].ink}`}>
                     <td className="n"><span className="tag">{num(e, EXERCISES)}</span></td>
                     <td><a href={`#/e/${e.id}`}>{e.title}</a></td>
-                    <td className="hide-s m">{e.method.name}</td>
+                    <td className="hide-s m">{c ? e.method.name : <span className="hidden-m" aria-label="Méthode cachée tant que l'énigme n'est pas tentée">?</span>}</td>
                     <td className="hide-s m">{e.companies.join(', ')}</td>
                     <td><Cells filled={e.level} total={3} label={`Difficulté ${e.level} sur 3`} /></td>
                     <td>{c
@@ -72,6 +72,7 @@ export function Library({ p }: { p: Progress }) {
               })}
             </tbody>
           </table>}
+      <p className="legend m">Mémoire : chaque case pleine = un intervalle de révision franchi (1, 3, 7, 21, 60 jours). 5 cases = acquise.</p>
     </section>
   )
 }

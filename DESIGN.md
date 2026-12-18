@@ -12,7 +12,7 @@ World: a Japanese-style puzzle magazine. One problem per page, a numbered issue,
 | `--ink-2` | `#5c554a` | secondary text |
 | `--rule` | `#d9d0bb` | dashed separators |
 | `--o` | `#ff5a1f` | **Proba** ink, top bar |
-| `--b` | `#2b6cff` | **Stats** ink, focus ring |
+| `--b` | `#2563eb` | **Stats** ink, focus ring |
 | `--y` | `#ffd23f` | **ML** ink, hints, "done for today" |
 | `--g` / `--r` | `#12a37a` / `#e0323c` | right / wrong only |
 

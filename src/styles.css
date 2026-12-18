@@ -8,7 +8,7 @@
   --ink-2: #5c554a; /* secondary text on paper: 7:1 */
   --rule: #d9d0bb;
   --o: #ff5a1f; --o-ink: #b93a0b; --o-soft: #ffe3d6;
-  --b: #2b6cff; --b-ink: #1c48b3; --b-soft: #dde7ff;
+  --b: #2563eb; --b-ink: #1c48b3; --b-soft: #dde7ff;
   --y: #ffd23f; --y-ink: #7a5d00; --y-soft: #fff3c4;
   --g: #12a37a; --g-ink: #0b6e52; --g-soft: #d5f2e8;
   --r: #e0323c; --r-ink: #a71d26; --r-soft: #fde0e1;
@@ -80,7 +80,7 @@ nav a[aria-current="page"] { background: var(--ink); color: var(--paper); }
 .card-art { border-bottom: var(--line); line-height: 0; }
 .card.done .card-art { opacity: 0.45; }
 .card-body { padding: 16px 14px; flex: 1; }
-.card-body h3 { font-size: 1.4rem; text-wrap: balance; }
+.card-body h2 { font-size: 1.4rem; font-weight: 700; text-wrap: balance; }
 .card-co { margin: 10px 0 0; color: var(--ink-2); font-size: 0.85rem; }
 .card-foot { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-top: 2px dashed var(--rule); }
 .go { font-weight: 700; display: flex; align-items: center; gap: 6px; }
@@ -206,3 +206,53 @@ canvas.pixel { width: 100%; aspect-ratio: 48 / 27; image-rendering: pixelated; d
   .dots { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- critique fixes ---------- */
+h1:focus { outline: none; }
+.top :focus-visible { outline-color: var(--ink); }
+.verdict:focus { outline: none; }
+.verdict.ok { background: var(--g-ink); }
+.btn.small { padding: 6px 12px; font-size: 0.9rem; margin-left: auto; }
+.verdict.ok .btn.ghost.small { color: var(--ink); }
+.m { color: var(--ink-2); font-weight: 450; }
+.choices.locked { list-style: none; padding: 0; margin: 0; }
+.choices.locked li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 2px solid var(--rule); background: var(--paper); color: var(--ink-2); }
+.choices.locked li.right { border-color: var(--g-ink); background: var(--g-soft); color: var(--ink); font-weight: 600; }
+.choices.locked li.wrong { border-color: var(--r-ink); background: var(--r-soft); color: var(--ink); }
+.choices.locked .mark { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700; }
+.choices.locked li.right .mark { color: var(--g-ink); }
+.choices.locked li.wrong .mark { color: var(--r-ink); }
+.compare { margin: 0; padding: 10px 14px; border: 2px dashed var(--rule); }
+.closure { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border: var(--line); background: var(--y); }
+.closure p { margin: 2px 0 0; }
+.keys { font-size: 0.8rem; margin-left: 6px; }
+.methods li.todo { border-style: dashed; background: none; color: var(--ink-2); }
+.methods li { border: var(--line); background: var(--ink); color: var(--paper); }
+.hidden-m { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 2px dashed var(--rule); color: var(--ink-2); font-weight: 700; }
+.legend { margin: 12px 0 0; font-size: 0.85rem; }
+.lib tbody tr { position: relative; }
+.lib td a::after { content: ""; position: absolute; inset: 0; }
+.ibtn { width: 44px; height: 44px; }
+/* keep the whole explanation on screen on desktop */
+.screen { display: flex; justify-content: center; background: var(--paper); }
+.screen canvas.pixel { width: min(100%, calc(56vh * 48 / 27)); }
+@media (hover: none) {
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn.ghost:hover { background: var(--paper); color: var(--ink); }
+  .card:hover { transform: none; background: var(--paper); }
+}
+@media (max-width: 720px) {
+  .keys { display: none; }
+  .card { display: grid; grid-template-columns: 112px 1fr; grid-template-areas: "tab tab" "art body" "foot foot"; min-height: 0; }
+  .card-tab { grid-area: tab; }
+  .card-art { grid-area: art; border-bottom: 0; border-right: var(--line); display: flex; align-items: center; }
+  .card-body { grid-area: body; padding: 12px; }
+  .card-body h2 { font-size: 1.1rem; }
+  .card-foot { grid-area: foot; }
+  .lib th, .lib td { padding: 8px 6px; }
+  .lib { table-layout: fixed; }
+  .lib th:first-child, .lib td:first-child { width: 52px; }
+  .lib th:nth-last-child(2), .lib td:nth-last-child(2) { width: 56px; }
+  .lib th:last-child, .lib td:last-child { width: 84px; }
+  .seg { flex-wrap: wrap; }
+}

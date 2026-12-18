@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseNum, isClose } from './answer.ts'
+import { parseNum, isClose, matches } from './answer.ts'
 
 test('parseNum handles fractions, commas, percents', () => {
   assert.equal(parseNum('2/3'), 2 / 3)
@@ -10,6 +10,14 @@ test('parseNum handles fractions, commas, percents', () => {
   assert.equal(parseNum('1/0'), null)
   assert.equal(parseNum('abc'), null)
   assert.equal(parseNum(''), null)
+})
+
+test('matches accepts a bare percent for probabilities', () => {
+  assert.equal(matches('99', 0.99), true)
+  assert.equal(matches('9', 0.0902, 0.01), true)
+  assert.equal(matches('14', 14.7, 0.1), false)
+  assert.equal(matches('2/3', 2 / 3), true)
+  assert.equal(matches('x', 0.5), null)
 })
 
 test('isClose uses 1% relative tolerance by default', () => {

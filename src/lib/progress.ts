@@ -1,11 +1,11 @@
 // Progress = Leitner boxes + streak + XP. Pure functions; storage at the bottom.
 
-export type Card = { box: number; due: string; seen: number; ok: number; last: string }
+export type Card = { box: number; due: string; seen: number; ok: number; last: string; lastOk?: boolean }
 export type Progress = {
   cards: Record<string, Card>
   days: string[] // days with at least one finished exercise (YYYY-MM-DD)
   xp: number
-  daily: { date: string; ids: string[] } | null
+  daily: { date: string; ids: string[]; reviews?: number } | null
 }
 
 // Box n comes back after INTERVALS[n] days. Wrong answer -> box 0 (tomorrow).
@@ -23,15 +23,18 @@ export const addDays = (day: string, n: number) => {
   return today(d)
 }
 
-export function grade(p: Progress, id: string, correct: boolean, level: number, day = today()): Progress {
+export const xpFor = (correct: boolean, level: number, hinted = false) => (correct ? (hinted ? 5 : 10) * level : 3)
+
+// Right with hints = understood, not yet known: the card keeps its box instead of moving up.
+export function grade(p: Progress, id: string, correct: boolean, level: number, day = today(), hinted = false): Progress {
   const prev = p.cards[id] ?? { box: 0, due: day, seen: 0, ok: 0, last: day }
-  const box = correct ? Math.min(prev.box + 1, INTERVALS.length - 1) : 0
-  const card: Card = { box, due: addDays(day, INTERVALS[box]), seen: prev.seen + 1, ok: prev.ok + (correct ? 1 : 0), last: day }
+  const box = !correct ? 0 : hinted ? prev.box : Math.min(prev.box + 1, INTERVALS.length - 1)
+  const card: Card = { box, due: addDays(day, INTERVALS[box]), seen: prev.seen + 1, ok: prev.ok + (correct ? 1 : 0), last: day, lastOk: correct }
   return {
     ...p,
     cards: { ...p.cards, [id]: card },
     days: p.days.includes(day) ? p.days : [...p.days, day],
-    xp: p.xp + (correct ? 10 * level : 3),
+    xp: p.xp + xpFor(correct, level, hinted),
   }
 }
 
@@ -56,7 +59,8 @@ export function dailySet(p: Progress, allIds: string[], day = today()): { p: Pro
   const rest = allIds.filter(id => p.cards[id] && p.cards[id].due > day)
     .sort((a, b) => p.cards[a].due.localeCompare(p.cards[b].due))
   const ids = [...due, ...fresh, ...rest].slice(0, DAILY_COUNT)
-  return { p: { ...p, daily: { date: day, ids } }, ids }
+  const reviews = ids.filter(id => p.cards[id]).length
+  return { p: { ...p, daily: { date: day, ids, reviews } }, ids }
 }
 
 export const level = (xp: number) => Math.floor(Math.sqrt(xp / 50)) + 1
@@ -77,4 +81,9 @@ export function load(): Progress {
     return empty() // corrupted storage: start fresh rather than crash
   }
 }
-export const save = (p: Progress) => localStorage.setItem(KEY, JSON.stringify(p))
+export function save(p: Progress) {
+  try { localStorage.setItem(KEY, JSON.stringify(p)) } catch { /* storage blocked or full: keep playing, progress just isn't kept */ }
+}
+
+// Only new or due cards move in Leitner / give XP; anything else is free practice.
+export const counts = (p: Progress, id: string, day = today()) => !p.cards[id] || p.cards[id].due <= day

@@ -19,6 +19,14 @@ test('grade moves Leitner boxes', () => {
   assert.equal(p.xp, 23)
 })
 
+test('hinted right answer keeps the box and halves XP', () => {
+  const p = grade(empty(), 'a', true, 2, '2026-01-01', true)
+  assert.equal(p.cards.a.box, 0)
+  assert.equal(p.cards.a.due, '2026-01-02')
+  assert.equal(p.xp, 10)
+  assert.equal(p.cards.a.lastOk, true)
+})
+
 test('streak counts consecutive days, tolerates not-yet-played today', () => {
   const p = { ...empty(), days: ['2026-01-01', '2026-01-02', '2026-01-03'] }
   assert.equal(streak(p, '2026-01-03'), 3)

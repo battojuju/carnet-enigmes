@@ -14,7 +14,7 @@ export function PuzzleCard({ ex, n, done, ok, primary }: { ex: Exercise; n: stri
       </div>
       <div className="card-art" aria-hidden="true"><PixelScene scene={ex.steps[0].scene} still label="" /></div>
       <div className="card-body">
-        <h3>{ex.title}</h3>
+        <h2>{ex.title}</h2>
         <p className="card-co">{ex.companies.join(' · ')}</p>
       </div>
       <div className="card-foot">

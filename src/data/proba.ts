@@ -47,7 +47,7 @@ const walk: Scene = (g, t) => {
   for (let i = 0; i < steps && x > 0 && x < 100; i++) x += r() < 0.5 ? -1 : 1
   const px = L + Math.round((x / 100) * (R - L))
   g.rect(px - 1, y - 4, 3, 3, 'o')
-  g.text(String(x), px - Math.floor(textW(String(x)) / 2), y - 10, 'o')
+  g.text(String(x), Math.min(COLS - textW(String(x)), Math.max(0, px - Math.floor(textW(String(x)) / 2))), y - 10, 'o')
 }
 
 /** Triangle with 3 ants; if `run`, they all walk clockwise */
@@ -140,7 +140,7 @@ export const PROBA: Exercise[] = [
     prompt: '3 portes : une voiture, deux chèvres. Tu choisis une porte. L\'animateur, qui sait tout, ouvre une autre porte : une chèvre. Tu gardes ou tu changes ?',
     en: 'Monty Hall: you pick a door, the host (who knows) opens another door with a goat. Should you switch? What is P(win) if you switch?',
     hints: ['Ton premier choix avait quelle chance d\'être bon ?', 'L\'animateur n\'ouvre jamais la voiture.', 'Pense à 100 portes.'],
-    answer: { kind: 'choice', options: ['Garder (1/2 de gagner)', 'Changer (2/3 de gagner)', 'Peu importe (1/2 - 1/2)', 'Garder (2/3 de gagner)'], correct: 1 },
+    answer: { kind: 'choice', options: ['Garder sa porte', 'Changer de porte', 'Peu importe, c\'est 50/50'], correct: 1 },
     solution: 'Changer : on gagne 2 fois sur 3.',
     method: { name: 'Info cachée de l\'hôte', tip: 'Demande-toi ce que l\'action de l\'autre t\'apprend (ou non).' },
     steps: [

@@ -9,7 +9,12 @@ import { ExercisePage } from './pages/Exercise'
 const useHash = () => {
   const [h, setH] = useState(location.hash || '#/')
   useEffect(() => {
-    const on = () => { setH(location.hash || '#/'); window.scrollTo(0, 0) }
+    const on = () => {
+      setH(location.hash || '#/')
+      window.scrollTo(0, 0)
+      // Move focus to the new page's title so keyboard and screen-reader users land on it.
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true }))
+    }
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
   }, [])

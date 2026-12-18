@@ -13,3 +13,11 @@ export function parseNum(raw: string): number | null {
 
 export const isClose = (got: number, want: number, tol?: number) =>
   Math.abs(got - want) <= (tol ?? Math.max(Math.abs(want) * 0.01, 1e-9))
+
+/** Like isClose, but "9" also matches 0.09 when the expected answer is a probability. */
+export const matches = (raw: string, want: number, tol?: number) => {
+  const v = parseNum(raw)
+  if (v === null) return null
+  if (isClose(v, want, tol)) return true
+  return want > 0 && want < 1 && v > 1 && v <= 100 && !raw.includes('%') && isClose(v / 100, want, tol)
+}

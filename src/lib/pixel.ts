@@ -7,7 +7,7 @@ export const ROWS = 27
 export const INK = {
   k: '#1d1a17', // ink
   o: '#ff5a1f', // proba
-  b: '#2b6cff', // stats
+  b: '#2563eb', // stats
   y: '#ffd23f', // ml
   g: '#12a37a', // right
   r: '#e0323c', // wrong
@@ -18,7 +18,7 @@ export const INK = {
 export type Ink = keyof typeof INK
 
 export const FONT: Record<string, string> = {
-  '0': '###/#.#/#.#/#.#/###', '1': '.#./##./.#./.#./###', '2': '###/..#/###/#../###', '3': '###/..#/.##/..#/###',
+  '0': '.##/#.#/#.#/#.#/##.', '1': '.#./##./.#./.#./###', '2': '###/..#/###/#../###', '3': '###/..#/.##/..#/###',
   '4': '#.#/#.#/###/..#/..#', '5': '###/#../###/..#/###', '6': '###/#../###/#.#/###', '7': '###/..#/..#/.#./.#.',
   '8': '###/#.#/###/#.#/###', '9': '###/#.#/###/..#/###',
   A: '.#./#.#/###/#.#/#.#', B: '##./#.#/##./#.#/##.', C: '.##/#../#../#../.##', D: '##./#.#/#.#/#.#/##.',
@@ -232,7 +232,7 @@ export const curve = (
   fs: { f: (x: number) => number; c: Ink }[],
   o: { y0?: number; y1?: number; dots?: [number, number, Ink][]; caption?: string; xlabel?: string } = {},
 ): Scene => (g, t) => {
-  const L = 3, R = COLS - 2, T = o.caption ? 7 : 2, B = ROWS - 4
+  const L = 3, R = COLS - 2, T = o.caption ? 7 : 2, B = o.xlabel ? ROWS - 7 : ROWS - 4
   const y0 = o.y0 ?? 0, y1 = o.y1 ?? 1
   g.rect(L, T, 1, B - T + 1, 'k'); g.rect(L, B, R - L, 1, 'k')
   const p = prog(t, 0, 1.6)
@@ -249,7 +249,7 @@ export const curve = (
   }
   if (p >= 1) for (const [x, y, c] of o.dots ?? []) g.rect(L + 1 + x * (R - L - 2) - 1, toY(y) - 1, 3, 3, c)
   if (o.caption) g.ctext(o.caption, 1, 'k')
-  if (o.xlabel) g.text(o.xlabel, R - textW(o.xlabel), B + 2, 'm')
+  if (o.xlabel) g.text(o.xlabel, R - textW(o.xlabel), B + 1, 'm')
 }
 
 /** Scatter points appear, then an optional line y=a+bx (in unit coords) */
